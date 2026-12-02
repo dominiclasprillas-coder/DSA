@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e9f1ce">
+  <title>Fieldwork DSA — Pixel Farm Case Studies</title>
+  <style>
+    :root {
+      --ink: #263d2d;
+      --muted: #61745b;
+      --paper: #fffdf0;
+      --grass: #dcebb9;
+      --leaf: #417b45;
+      --leaf-dark: #285838;
+      --sun: #f3c75e;
+      --soil: #9c6845;
+      --line: #405d3e;
+      --shadow: 4px 4px 0 #314d37;
+      --pixel: "Courier New", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--pixel);
+      background-color: #e9f1ce;
+      background-image:
+        linear-gradient(45deg, rgba(89, 134, 73, .07) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(89, 134, 73, .07) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(89, 134, 73, .07) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(89, 134, 73, .07) 75%);
+      background-size: 24px 24px;
+      image-rendering: pixelated;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .page { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 42px; }
+    .topbar, .brand, .top-actions, .pager, .pager-status, .section-heading, .control-row, .tree-meta {
+      display: flex;
+      align-items: center;
+    }
+    .topbar { justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .brand { gap: 12px; font-size: 14px; font-weight: 900; letter-spacing: .04em; }
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 3px solid var(--line);
+      background: var(--sun);
+      box-shadow: 3px 3px 0 var(--line);
+      font-size: 21px;
+    }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .top-actions { gap: 9px; }
+    .pixel-button {
+      border: 2px solid var(--line);
+      padding: 10px 13px;
+      background: var(--paper);
+      box-shadow: 3px 3px 0 var(--line);
+      font-size: 11px;
+      font-weight: 900;
+      transition: transform .12s, box-shadow .12s, background .12s;
+    }
+    .pixel-button:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); background: #fff4c8; }
+    .pixel-button:focus-visible, input:focus-visible { outline: 3px solid #d88a37; outline-offset: 3px; }
+    .pixel-button:disabled { opacity: .46; cursor: not-allowed; }
+    .pixel-button.primary { background: var(--sun); }
+    .pixel-button.green { background: #b7d88e; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--line);
+      padding: 28px clamp(18px, 4vw, 42px);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.25), transparent 60%),
+        #b8d995;
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: "☁";
+      position: absolute;
+      right: 12%;
+      top: 16px;
+      color: rgba(255,255,255,.7);
+      font-size: 46px;
+      text-shadow: 42px 12px 0 rgba(255,255,255,.5);
+      pointer-events: none;
+    }
+    .hero-kicker { color: var(--leaf-dark); font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+    .hero h1 { max-width: 720px; margin: 10px 0 8px; font-size: clamp(25px, 5vw, 46px); line-height: 1.06; letter-spacing: -.06em; }
+    .hero p { max-width: 680px; margin: 0; color: #35553c; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.6; }
+    .hero-ground { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-top: 18px; }
+    .field-decoration { font-size: 25px; letter-spacing: .14em; }
+    .page-count { border: 2px solid var(--line); padding: 8px 10px; background: var(--paper); font-size: 11px; font-weight: 900; white-space: nowrap; }
+
+    .case-nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .case-track { display: flex; justify-content: center; gap: 8px; }
+    .case-dot {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--line);
+      background: var(--paper);
+      box-shadow: 2px 2px 0 var(--line);
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .case-dot[aria-current="step"] { background: var(--sun); transform: translateY(-2px); }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 18px; align-items: start; }
+    .panel {
+      border: 3px solid var(--line);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .case-main { min-width: 0; }
+    .case-heading { padding: 22px 23px 17px; border-bottom: 2px dashed #9ab18a; }
+    .case-label { color: var(--leaf); font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .case-heading h2 { margin: 7px 0 6px; font-size: clamp(21px, 3vw, 30px); letter-spacing: -.05em; }
+    .case-heading p { max-width: 720px; margin: 0; color: var(--muted); font-family: Arial, sans-serif; font-size: 14px; line-height: 1.55; }
+    .simulator { padding: 20px 23px 24px; }
+    .section-heading { justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .section-heading h3 { margin: 0; font-size: 14px; }
+    .tag { display: inline-block; border: 1px solid #8da77d; padding: 5px 7px; background: #e6f0d7; color: #395941; font-size: 9px; font-weight: 900; }
+    .control-row { flex-wrap: wrap; gap: 9px; margin: 12px 0 16px; }
+    .control-row input {
+      min-width: 170px;
+      flex: 1;
+      border: 2px solid var(--line);
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .status {
+      min-height: 38px;
+      margin: 12px 0;
+      border-left: 4px solid var(--leaf);
+      padding: 10px 12px;
+      background: #edf5df;
+      color: #36573b;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .status.error { border-color: #bd583b; background: #fff0e8; color: #753724; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat {
+      border: 1px solid #a1b493;
+      padding: 7px 9px;
+      background: #f4f7e9;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .stat strong { color: var(--ink); }
+    .garage {
+      display: flex;
+      min-height: 280px;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      gap: 5px;
+      border: 3px solid #755437;
+      border-top: 0;
+      padding: 10px;
+      background: repeating-linear-gradient(0deg, #efd4a1 0 28px, #d6b77e 28px 30px);
+    }
+    .garage-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 32px;
+      border: 1px dashed rgba(95, 67, 39, .45);
+      padding: 4px 9px;
+      color: #826341;
+      font-size: 9px;
+    }
+    .garage-slot.filled { border: 2px solid #344d37; background: #c4dd9e; color: #273f2e; font-weight: 900; }
+    .garage-slot.top { outline: 2px solid #e8ad39; outline-offset: -2px; }
+    .queue-lane {
+      display: flex;
+      min-height: 124px;
+      align-items: center;
+      gap: 9px;
+      overflow-x: auto;
+      border: 3px solid #755437;
+      padding: 13px;
+      background: repeating-linear-gradient(90deg, #e8d09d 0 52px, #d6b77e 52px 55px);
+    }
+    .queue-car {
+      position: relative;
+      flex: 0 0 94px;
+      border: 2px solid #344d37;
+      padding: 12px 6px;
+      background: #c4dd9e;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .queue-car.front { background: #f4d276; }
+    .queue-car small { display: block; margin-top: 5px; font-size: 8px; }
+    .tree-wrap { overflow: auto; border: 2px solid #b2c39f; background: #f5f8ec; }
+    .tree-svg { display: block; min-width: 100%; height: auto; margin: 0 auto; }
+    .tree-link { stroke: #6d8d5d; stroke-width: 3; }
+    .tree-node { fill: #f3c75e; stroke: #385a3c; stroke-width: 3; }
+    .tree-text { fill: #263d2d; font: bold 15px "Courier New", monospace; text-anchor: middle; dominant-baseline: central; }
+    .tree-meta { flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .token-list { word-break: break-word; }
+    .hanoi-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(90px, 1fr));
+      gap: 10px;
+      min-height: 240px;
+      border: 3px solid #755437;
+      padding: 13px 10px 10px;
+      background: linear-gradient(#d5edb5 0 73%, #b98b5b 73%);
+    }
+    .peg {
+      position: relative;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      min-height: 205px;
+      border-bottom: 8px solid #765039;
+    }
+    .peg::before { content: ""; position: absolute; z-index: 0; bottom: 0; width: 9px; height: 176px; background: #765039; }
+    .disk {
+      z-index: 1;
+      height: 20px;
+      border: 2px solid #385a3c;
+      background: #f3c75e;
+      text-align: center;
+      font-size: 9px;
+      line-height: 16px;
+      font-weight: 900;
+    }
+    .peg-label { position: absolute; bottom: -27px; color: var(--ink); font-size: 10px; font-weight: 900; }
+    .log {
+      max-height: 150px;
+      overflow: auto;
+      border: 1px solid #a9b99a;
+      padding: 9px 11px;
+      background: #f8f8ed;
+      color: #53674e;
+      font-size: 10px;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+    .sidebar { display: grid; gap: 14px; }
+    .side-card { padding: 16px; }
+    .side-card h3 { margin: 0 0 10px; font-size: 12px; }
+    .side-card p, .side-card li { color: var(--muted); font-family: Arial, sans-serif; font-size: 12px; line-height: 1.6; }
+    .side-card p { margin: 0; }
+    .side-card ul { margin: 0; padding-left: 17px; }
+    .backend-file { display: block; margin-top: 9px; border: 1px solid #abc09a; padding: 8px; background: #f0f5e5; color: #36573b; font-size: 10px; font-weight: 900; overflow-wrap: anywhere; }
+    .complexity { display: flex; justify-content: space-between; gap: 8px; border-top: 1px dashed #b5c3a9; padding: 8px 0; color: var(--muted); font-size: 10px; }
+    .complexity:first-of-type { border-top: 0; }
+    .footer-note { margin: 24px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; text-align: center; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+
+    @media (max-width: 780px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .case-heading, .simulator { padding-left: 16px; padding-right: 16px; }
+    }
+    @media (max-width: 520px) {
+      .page { width: min(100% - 20px, 1120px); padding-top: 12px; }
+      .topbar { align-items: flex-start; }
+      .brand { font-size: 11px; }
+      .top-actions { gap: 6px; }
+      .pixel-button { padding: 9px 8px; font-size: 9px; }
+      .case-nav { gap: 6px; }
+      .case-track { gap: 5px; }
+      .case-dot { width: 30px; height: 30px; }
+      .sidebar { grid-template-columns: 1fr; }
+      .hero { padding: 21px 16px; }
+      .hero-ground { align-items: center; }
+      .field-decoration { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🌱</div>
+        <div>FIELDWORK DSA<small>PIXEL FARM · CASE STUDIES</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="pixel-button" id="prevTop" type="button" aria-label="Previous case">← PREV</button>
+        <button class="pixel-button primary" id="nextTop" type="button">NEXT CASE →</button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="hero-kicker">A hands-on data structures harvest</div>
+      <h1 id="pageTitle">From seed to solution.</h1>
+      <p>Explore five DSA case studies on a little pixel farm. Try the operations, follow each structure as it changes, and see the Python file behind every field.</p>
+      <div class="hero-ground">
+        <div class="field-decoration" aria-hidden="true">🌾 🌻 🐔 🌿</div>
+        <div class="page-count" id="pageCount">CASE 1 / 5</div>
+      </div>
+    </section>
+
+    <nav class="case-nav" aria-label="Case study pages">
+      <button class="pixel-button" id="prevCase" type="button">← BACK</button>
+      <div class="case-track" id="caseTrack"></div>
+      <button class="pixel-button primary" id="nextCase" type="button">NEXT →</button>
+    </nav>
+
+    <main class="content-grid">
+      <section class="panel case-main" id="casePanel" aria-live="polite"></section>
+      <aside class="sidebar" id="sidebar"></aside>
+    </main>
+    <p class="footer-note">FIELD NOTE: Actions on this page are sent to the local Python server and processed by the matching case-study code.</p>
+  </div>
+
+  <script>
+    "use strict";
+
+    const cases = [
+      {
+        title: "Stack Parking Garage",
+        structure: "STACK · LIFO",
+        intro: "Cars line up inside a one-lane garage. The newest car is nearest the exit; to remove a deeper car, cars above it move aside and return in reverse order.",
+        file: "1case_study_stack.py",
+        rule: "Last in, first out",
+        complexity: [["Arrival", "O(1)"], ["Departure", "O(n)"]],
+        points: ["Capacity: 10 cars", "Only the top car exits directly", "Displaced cars are restored in stack order"],
+        state: { cars: [], arrivals: {}, departures: {}, log: ["Garage ready. Add a car to begin."] }
+      },
+      {
+        title: "Queue Parking Line",
+        structure: "QUEUE · FIFO",
+        intro: "Cars enter at the rear of the farm's parking line. To remove a car that is not at the front, cars ahead of it temporarily leave from the front and rejoin at the rear, preserving their order.",
+        file: "2case_study_queue.py",
+        rule: "Front out · rejoin at rear",
+        complexity: [["Arrival", "O(1)"], ["Departure", "O(n)"]],
+        points: ["Capacity: 10 cars", "New arrivals join the rear", "Cars ahead rotate to the rear before a selected car departs"],
+        state: { cars: [], arrivals: {}, departures: {}, log: ["Queue ready. Add a car to begin."] }
+      },
+      {
+        title: "Binary Expression Tree",
+        structure: "BINARY TREE · RECURSIVE PARSER",
+        intro: "Turn a math expression into a tree: operators become parent nodes and values become leaves. Parentheses and operator precedence shape the branches.",
+        file: "3case_study_bt.py",
+        rule: "Operators are parent nodes",
+        complexity: [["Tokenize", "O(n)"], ["Parse", "O(n)"]],
+        points: ["Supports +, -, *, /, ^", "Parentheses control grouping", "Exponentiation is right-associative"],
+        state: { expression: "(A + B) * C", root: null, error: "", tokens: [] }
+      },
+      {
+        title: "Binary Search Tree",
+        structure: "BST · ORDERED INSERTION",
+        intro: "Plant the first value as the root. Smaller values grow to the left, while larger or equal values grow to the right. Inorder traversal gathers them in sorted order.",
+        file: "4case_study_bst.py",
+        rule: "Left < node · right ≥ node",
+        complexity: [["Insert (average)", "O(log n)"], ["Insert (worst)", "O(n)"]],
+        points: ["Enter numbers or letters", "Input order determines the shape", "Duplicates are inserted to the right"],
+        state: { input: "8 3 10 1 6 14 4 7 13", root: null, values: [], error: "" }
+      },
+      {
+        title: "Tower of Hanoi",
+        structure: "RECURSION · DIVIDE & CONQUER",
+        intro: "Move the whole stack from peg A to peg C. Move one disk at a time, never place a larger disk on a smaller one, and use peg B as the helper.",
+        file: "5case_study_th.py",
+        rule: "Move count = 2ⁿ − 1",
+        complexity: [["Moves", "O(2ⁿ)"], ["Call stack", "O(n)"]],
+        points: ["One disk per move", "Never place large on small", "Recursive solution builds smaller puzzles"],
+        state: { disks: 3, moves: [], moveIndex: 0, pegs: [[], [], []], log: [] }
+      }
+    ];
+
+    let activeCase = 0;
+    const panel = document.getElementById("casePanel");
+    const sidebar = document.getElementById("sidebar");
+    const track = document.getElementById("caseTrack");
+    const sessionId = getSessionId();
+    let pageRequest = 0;
+
+    function getSessionId() {
+      let id = sessionStorage.getItem("fieldwork-dsa-session");
+      if (!id) {
+        id = crypto.randomUUID();
+        sessionStorage.setItem("fieldwork-dsa-session", id);
+      }
+      return id;
+    }
+
+    async function requestState(caseNumber) {
+      const response = await fetch("/api/state?sessionId=" + encodeURIComponent(sessionId) + "&case=" + caseNumber);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load the case from the Python server.");
+      return data;
+    }
+
+    async function sendAction(caseNumber, action, fields) {
+      try {
+        const response = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({
+            sessionId: sessionId,
+            case: caseNumber + 1,
+            action: action
+          }, fields))
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "The Python server could not process this action.");
+        cases[caseNumber].state = data.state;
+        if (activeCase === caseNumber) await showCase(caseNumber, data);
+      } catch (error) {
+        if (activeCase === caseNumber) setStatus(error.message, true);
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, function (char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+      });
+    }
+
+    function setStatus(message, isError) {
+      const element = document.getElementById("status");
+      if (!element) return;
+      element.textContent = message;
+      element.classList.toggle("error", Boolean(isError));
+      element.setAttribute("role", isError ? "alert" : "status");
+    }
+
+    function renderNavigation() {
+      track.innerHTML = cases.map(function (item, index) {
+        return '<button class="case-dot" type="button" data-case="' + index + '" aria-label="Open case ' + (index + 1) + ': ' + escapeHTML(item.title) + '"' +
+          (index === activeCase ? ' aria-current="step"' : "") + ">" + (index + 1) + "</button>";
+      }).join("");
+      document.getElementById("pageCount").textContent = "CASE " + (activeCase + 1) + " / " + cases.length;
+      document.getElementById("prevCase").disabled = activeCase === 0;
+      document.getElementById("prevTop").disabled = activeCase === 0;
+      document.getElementById("nextCase").disabled = activeCase === cases.length - 1;
+      document.getElementById("nextTop").disabled = activeCase === cases.length - 1;
+      track.querySelectorAll("[data-case]").forEach(function (button) {
+        button.addEventListener("click", function () { showCase(Number(button.dataset.case)); });
+      });
+    }
+
+    function renderSidebar(item) {
+      sidebar.innerHTML =
+        '<section class="panel side-card"><h3>🌿 FIELD RULE</h3><p>' + escapeHTML(item.rule) + '</p><ul>' +
+        item.points.map(function (point) { return "<li>" + escapeHTML(point) + "</li>"; }).join("") +
+        '</ul></section>' +
+        '<section class="panel side-card"><h3>🧺 PYTHON BACKEND</h3><p>Python logic called for this case:</p><span class="backend-file">' +
+        escapeHTML(item.file) + '</span></section>' +
+        '<section class="panel side-card"><h3>⏱ GROWTH NOTES</h3>' +
+        item.complexity.map(function (entry) {
+          return '<div class="complexity"><span>' + escapeHTML(entry[0]) + "</span><strong>" + escapeHTML(entry[1]) + "</strong></div>";
+        }).join("") + "</section>";
+    }
+
+    async function showCase(index, result) {
+      activeCase = Math.max(0, Math.min(cases.length - 1, index));
+      const requestNumber = ++pageRequest;
+      renderNavigation();
+      const item = cases[activeCase];
+      renderSidebar(item);
+      if (!result) {
+        try {
+          result = await requestState(activeCase + 1);
+        } catch (error) {
+          if (requestNumber !== pageRequest) return;
+          panel.innerHTML =
+            '<header class="case-heading"><div class="case-label">CASE ' + (activeCase + 1) + '</div><h2>' +
+            escapeHTML(item.title) + '</h2><p>' + escapeHTML(item.intro) + '</p></header><div class="simulator">' +
+            '<div class="status error" role="alert">' + escapeHTML(error.message) +
+            '<br><br>Start the backend with <code>python server.py</code>, then open <code>http://127.0.0.1:8000</code>.</div></div>';
+          return;
+        }
+      }
+      if (requestNumber !== pageRequest) return;
+      cases[activeCase].state = result.state;
+      panel.innerHTML =
+        '<header class="case-heading"><div class="case-label">CASE ' + (activeCase + 1) + ' · ' + escapeHTML(item.structure) + '</div>' +
+        "<h2>" + escapeHTML(item.title) + "</h2><p>" + escapeHTML(item.intro) + '</p></header>' +
+        '<div class="simulator">' + renderSimulator(activeCase) + "</div>";
+      bindSimulator(activeCase);
+      if (result.message) setStatus(result.message, !result.ok);
+    }
+
+    function renderSimulator(index) {
+      if (index === 0) return renderStack();
+      if (index === 1) return renderQueue();
+      if (index === 2) return renderExpression();
+      if (index === 3) return renderBST();
+      return renderHanoi();
+    }
+
+    function renderStack() {
+      const state = cases[0].state;
+      const slots = Array.from({ length: 10 }, function (_, index) {
+        const plate = state.cars[index];
+        const top = index === state.cars.length - 1 && plate;
+        return '<div class="garage-slot' + (plate ? " filled" : "") + (top ? " top" : "") + '">' +
+          "<span>" + (plate ? escapeHTML(plate) : "EMPTY") + "</span><span>" + (top ? "TOP / EXIT" : "SLOT " + (index + 1)) + "</span></div>";
+      }).join("");
+      return '<div class="section-heading"><h3>🚜 Garage floor</h3><span class="tag">BOTTOM → TOP</span></div>' +
+        '<div class="stats"><span class="stat">PARKED <strong>' + state.cars.length + ' / 10</strong></span><span class="stat">TOP OF STACK <strong>' +
+        escapeHTML(state.cars[state.cars.length - 1] || "—") + '</strong></span></div>' +
+        '<div class="control-row"><label class="sr-only" for="plateInput">Car plate</label><input id="plateInput" maxlength="12" placeholder="Enter plate number" autocomplete="off">' +
+        '<button class="pixel-button green" id="arriveButton" type="button">＋ PARK CAR</button><button class="pixel-button" id="departButton" type="button">↗ DEPART</button></div>' +
+        '<div id="status" class="status" role="status">Ready. Park a car, or enter a plate to request a departure.</div>' +
+        '<div class="garage" aria-label="Stack parking slots">' + slots + '</div><div class="section-heading" style="margin-top:16px"><h3>📜 Activity</h3><span class="tag">MOST RECENT FIRST</span></div>' +
+        '<div class="log">' + state.log.map(escapeHTML).join("\n") + "</div>";
+    }
+
+    function renderQueue() {
+      const state = cases[1].state;
+      const cars = state.cars.map(function (plate, index) {
+        return '<div class="queue-car' + (index === 0 ? " front" : "") + '">' + escapeHTML(plate) +
+          "<small>" + (index === 0 ? "FRONT · NEXT OUT" : index === state.cars.length - 1 ? "REAR · NEWEST" : "IN LINE") + "</small>" +
+          '<small>ARR ' + (state.arrivals[plate] || 0) + ' · DEP ' + (state.departures[plate] || 0) + "</small></div>";
+      }).join("");
+      return '<div class="section-heading"><h3>🚜 Parking line</h3><span class="tag">FRONT → REAR</span></div>' +
+        '<div class="stats"><span class="stat">IN LINE <strong>' + state.cars.length + ' / 10</strong></span><span class="stat">NEXT TO DEPART <strong>' +
+        escapeHTML(state.cars[0] || "—") + '</strong></span></div>' +
+        '<div class="control-row"><label class="sr-only" for="plateInput">Car plate</label><input id="plateInput" maxlength="12" placeholder="Enter plate number" autocomplete="off">' +
+        '<button class="pixel-button green" id="arriveButton" type="button">＋ JOIN REAR</button><button class="pixel-button" id="departButton" type="button">↗ DEPART</button></div>' +
+        '<div id="status" class="status" role="status">Any parked car can be selected. Cars ahead of it rotate from the front to the rear first.</div>' +
+        '<div class="queue-lane" aria-label="Queue from front to rear">' + (cars || '<span class="tag">THE LINE IS EMPTY</span>') + '</div>' +
+        '<div class="section-heading" style="margin-top:16px"><h3>📜 Activity</h3><span class="tag">MOST RECENT FIRST</span></div><div class="log">' +
+        state.log.map(escapeHTML).join("\n") + "</div>";
+    }
+
+    function renderExpression() {
+      const state = cases[2].state;
+      const errorMarkup = state.error
+        ? '<div style="padding:24px;color:#753724;font:12px Arial,sans-serif">Tree not grown. ' + escapeHTML(state.error) + "</div>"
+        : "";
+      return '<div class="section-heading"><h3>🌾 Expression field</h3><span class="tag">OPERATORS + VALUES</span></div>' +
+        '<div class="control-row"><label class="sr-only" for="expressionInput">Math expression</label><input id="expressionInput" value="' + escapeHTML(state.expression) +
+        '" placeholder="Try (A + B) * C"><button class="pixel-button green" id="parseButton" type="button">🌱 GROW TREE</button></div>' +
+        '<div id="status" class="status" role="status">' + escapeHTML(state.error || "Enter an expression, then grow its tree.") + '</div><div class="tree-meta"><span class="tag token-list" id="tokens">TOKENS: ' +
+        escapeHTML(state.tokens.length ? state.tokens.join(" · ") : "—") + '</span><span class="tag" id="treeCount">NODES: ' +
+        (state.root ? countNodes(state.root) : "—") + '</span></div><div class="tree-wrap" id="treeView" aria-label="Expression tree visualization">' +
+        (state.root ? treeMarkup(state.root) : errorMarkup) + "</div>" +
+        '<p style="color:var(--muted);font:12px Arial,sans-serif;line-height:1.55">Try <code>(A + B) * C</code>, <code>2 ^ 3 ^ 2</code>, or <code>-(4 + 5)</code>. Unsupported characters and invalid syntax are reported.</p>';
+    }
+
+    function renderBST() {
+      const state = cases[3].state;
+      const errorMarkup = state.error
+        ? '<div style="padding:24px;color:#753724;font:12px Arial,sans-serif">Tree not built. ' + escapeHTML(state.error) + "</div>"
+        : "";
+      return '<div class="section-heading"><h3>🌳 Plant the values</h3><span class="tag">INSERT IN ORDER</span></div>' +
+        '<div class="control-row"><label class="sr-only" for="bstInput">BST values</label><input id="bstInput" value="' + escapeHTML(state.input) +
+        '" placeholder="8 3 10 1 6"><button class="pixel-button green" id="buildButton" type="button">🌱 BUILD BST</button></div>' +
+        '<div id="status" class="status" role="status">' + escapeHTML(state.error || "Enter numbers or letters separated by spaces or commas.") +
+        '</div><div class="tree-meta"><span class="tag" id="treeCount">NODES: ' + (state.root ? countNodes(state.root) : "—") +
+        '</span><span class="tag token-list" id="inorder">INORDER: ' + escapeHTML(state.inorder && state.inorder.length ? state.inorder.join(" → ") : "—") +
+        '</span></div><div class="tree-wrap" id="treeView" aria-label="Binary search tree visualization">' +
+        (state.root ? treeMarkup(state.root) : errorMarkup) + "</div>" +
+        '<p style="color:var(--muted);font:12px Arial,sans-serif;line-height:1.55">All values must be numeric or all alphabetic. Equal values are inserted to the right branch.</p>';
+    }
+
+    function renderHanoi() {
+      const state = cases[4].state;
+      const pegs = state.pegs.map(function (disks, pegIndex) {
+        const diskMarkup = disks.map(function (disk) {
+          const width = 24 + disk * 22;
+          return '<div class="disk" style="width:' + width + 'px">DISK ' + disk + "</div>";
+        }).join("");
+        return '<div class="peg" aria-label="Peg ' + "ABC"[pegIndex] + '">' + diskMarkup + '<span class="peg-label">PEG ' + "ABC"[pegIndex] + "</span></div>";
+      }).join("");
+      const total = state.disks > 0 ? Math.pow(2, state.disks) - 1 : 0;
+      const lastMove = state.moveIndex > 0 ? state.moves[state.moveIndex - 1] : null;
+      return '<div class="section-heading"><h3>🪵 Hanoi clearing</h3><span class="tag">A → C · HELPER B</span></div>' +
+        '<div class="control-row"><label for="diskInput" style="font-size:10px;font-weight:900">DISKS</label><input id="diskInput" type="number" min="1" max="6" value="' + state.disks +
+        '" style="max-width:100px;flex:0 0 100px"><button class="pixel-button green" id="resetHanoi" type="button">↻ RESET</button>' +
+        '<button class="pixel-button primary" id="nextMove" type="button"' + (state.moveIndex >= state.moves.length ? " disabled" : "") + '>NEXT MOVE →</button></div>' +
+        '<div class="stats"><span class="stat">PROGRESS <strong>' + state.moveIndex + " / " + total + '</strong></span><span class="stat">MINIMUM MOVES <strong>' + total + "</strong></span></div>" +
+        '<div id="status" class="status" role="status">' + escapeHTML(lastMove ? "Moved disk " + lastMove.disk + " from " + lastMove.from + " to " + lastMove.to + "." : "All disks start on peg A. Step through the recursive solution.") + "</div>" +
+        '<div class="hanoi-board" aria-label="Tower of Hanoi pegs">' + pegs + "</div>" +
+        '<div class="section-heading" style="margin-top:16px"><h3>📜 Recursive move list</h3><span class="tag">NEXT 8 MOVES</span></div><div class="log">' +
+        state.moves.slice(state.moveIndex, state.moveIndex + 8).map(function (move, index) {
+          return (index === 0 ? "▶ " : "  ") + "Move disk " + move.disk + " from " + move.from + " to " + move.to + ".";
+        }).join("\n") + (state.moveIndex === state.moves.length ? (state.moves.length ? "\n🌻 Puzzle solved!" : "Moves will appear here.") : "") + "</div>";
+    }
+
+    function bindSimulator(index) {
+      if (index === 0 || index === 1) {
+        document.getElementById("arriveButton").addEventListener("click", function () { parkCar(index); });
+        document.getElementById("departButton").addEventListener("click", function () { departCar(index); });
+        document.getElementById("plateInput").addEventListener("keydown", function (event) {
+          if (event.key === "Enter") parkCar(index);
+        });
+      } else if (index === 2) {
+        document.getElementById("parseButton").addEventListener("click", function () {
+          parseExpression(document.getElementById("expressionInput").value, true);
+        });
+        document.getElementById("expressionInput").addEventListener("keydown", function (event) {
+          if (event.key === "Enter") parseExpression(event.currentTarget.value, true);
+        });
+      } else if (index === 3) {
+        document.getElementById("buildButton").addEventListener("click", function () {
+          buildBST(document.getElementById("bstInput").value, true);
+        });
+        document.getElementById("bstInput").addEventListener("keydown", function (event) {
+          if (event.key === "Enter") buildBST(event.currentTarget.value, true);
+        });
+      } else {
+        document.getElementById("resetHanoi").addEventListener("click", function () {
+          resetHanoi(Number(document.getElementById("diskInput").value), true);
+        });
+        document.getElementById("nextMove").addEventListener("click", advanceHanoi);
+      }
+    }
+
+    function plateValue() {
+      return document.getElementById("plateInput").value;
+    }
+
+    function parkCar(index) {
+      return sendAction(index, "arrive", { plate: plateValue() });
+    }
+
+    function departCar(index) {
+      return sendAction(index, "depart", { plate: plateValue() });
+    }
+
+    function treeMarkup(root) {
+      const nodes = [];
+      let leafIndex = 0;
+      let maxDepth = 0;
+      function position(node, depth) {
+        maxDepth = Math.max(maxDepth, depth);
+        node.depth = depth;
+        if (node.left) position(node.left, depth + 1);
+        if (node.right) position(node.right, depth + 1);
+        if (node.left || node.right) {
+          const children = [node.left, node.right].filter(Boolean);
+          node.x = children.reduce(function (sum, child) { return sum + child.x; }, 0) / children.length;
+        } else {
+          node.x = leafIndex++;
+        }
+        nodes.push(node);
+      }
+      position(root, 0);
+      const width = Math.max(260, leafIndex * 92 + 40);
+      const height = Math.max(100, (maxDepth + 1) * 86 + 24);
+      const x = function (node) { return 25 + node.x * (width - 50) / Math.max(leafIndex - 1, 1); };
+      const y = function (node) { return 28 + node.depth * 82; };
+      const links = nodes.filter(function (node) { return node.left || node.right; }).map(function (node) {
+        return [node.left, node.right].filter(Boolean).map(function (child) {
+          return '<line class="tree-link" x1="' + x(node) + '" y1="' + (y(node) + 17) + '" x2="' + x(child) + '" y2="' + (y(child) - 17) + '"/>';
+        }).join("");
+      }).join("");
+      const labels = nodes.map(function (node) {
+        return '<g><rect class="tree-node" x="' + (x(node) - 23) + '" y="' + (y(node) - 17) + '" width="46" height="34"/><text class="tree-text" x="' +
+          x(node) + '" y="' + y(node) + '">' + escapeHTML(node.value) + "</text></g>";
+      }).join("");
+      return '<svg class="tree-svg" role="img" aria-label="Tree with ' + nodes.length + ' nodes" viewBox="0 0 ' + width + " " + height + '" width="' + width + '" height="' + height + '">' + links + labels + "</svg>";
+    }
+
+    function countNodes(node) {
+      return node ? 1 + countNodes(node.left) + countNodes(node.right) : 0;
+    }
+
+    function parseExpression(expression) {
+      return sendAction(2, "parse", { expression: expression });
+    }
+
+    function buildBST(values) {
+      return sendAction(3, "build", { values: values });
+    }
+
+    function resetHanoi(disks) {
+      return sendAction(4, "reset", { disks: disks });
+    }
+
+    function advanceHanoi() {
+      return sendAction(4, "next", {});
+    }
+
+    document.getElementById("prevCase").addEventListener("click", function () { showCase(activeCase - 1); });
+    document.getElementById("nextCase").addEventListener("click", function () { showCase(activeCase + 1); });
+    document.getElementById("prevTop").addEventListener("click", function () { showCase(activeCase - 1); });
+    document.getElementById("nextTop").addEventListener("click", function () { showCase(activeCase + 1); });
+    showCase(0);
+  </script>
+</body>
+</html>
