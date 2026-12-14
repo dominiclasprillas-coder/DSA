@@ -95,7 +95,21 @@
     .hero-kicker { color: var(--leaf-dark); font-size: 10px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
     .hero h1 { max-width: 720px; margin: 10px 0 8px; font-size: clamp(25px, 5vw, 46px); line-height: 1.06; letter-spacing: -.06em; }
     .hero p { max-width: 680px; margin: 0; color: #35553c; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.6; }
-    .hero-ground { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-top: 18px; }
+    .group-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      border: 2px solid var(--line);
+      padding: 7px 11px;
+      background: var(--paper);
+      box-shadow: 2px 2px 0 var(--line);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .group-badge strong { color: var(--leaf-dark); }
+    .hero-ground { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-top: 16px; }
     .field-decoration { font-size: 25px; letter-spacing: .14em; }
     .page-count { border: 2px solid var(--line); padding: 8px 10px; background: var(--paper); font-size: 11px; font-weight: 900; white-space: nowrap; }
 
@@ -306,6 +320,11 @@
       <div class="hero-kicker">A hands-on data structures harvest</div>
       <h1 id="pageTitle">From seed to solution.</h1>
       <p>Explore five DSA case studies on a little pixel farm. Try the operations, follow each structure as it changes, and see the Python file behind every field.</p>
+      <div class="group-badge" aria-label="Group and members">
+        <strong>GROUP 9</strong>
+        <span>·</span>
+        <span>Members: Ablao, Mark Angelo, Echano, Karrylle Joy, Pelonita, John Samuel, Lasprillas, John Dominic</span>
+      </div>
       <div class="hero-ground">
         <div class="field-decoration" aria-hidden="true">🌾 🌻 🐔 🌿</div>
         <div class="page-count" id="pageCount">CASE 1 / 5</div>
@@ -322,7 +341,10 @@
       <section class="panel case-main" id="casePanel" aria-live="polite"></section>
       <aside class="sidebar" id="sidebar"></aside>
     </main>
-    <p class="footer-note">FIELD NOTE: Actions on this page are sent to the local Python server and processed by the matching case-study code.</p>
+    <p class="footer-note">
+      <strong>YOUR GROUP NAME</strong> — Member 1, Member 2, Member 3, Member 4<br>
+      FIELD NOTE: Actions on this page are sent to the local Python server and processed by the matching case-study code.
+    </p>
   </div>
 
   <script>
