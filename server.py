@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import json
 import os
@@ -72,15 +73,15 @@ class FarmSession:
 
     def snapshot(self, case_number):
         if case_number == 1:
-            return self.stack.snapshot()
+            return copy.deepcopy(self.stack.snapshot())
         if case_number == 2:
-            return self.queue.snapshot()
+            return copy.deepcopy(self.queue.snapshot())
         if case_number == 3:
-            return dict(self.expression)
+            return copy.deepcopy(self.expression)
         if case_number == 4:
-            return dict(self.bst)
+            return copy.deepcopy(self.bst)
         if case_number == 5:
-            return dict(self.hanoi)
+            return copy.deepcopy(self.hanoi)
         raise ValueError("Case number must be from 1 to 5.")
 
     def apply(self, case_number, action, payload):
@@ -236,7 +237,19 @@ def get_session(session_id):
         return sessions[session_id]
 
 
+class QuietThreadingHTTPServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        import sys
+        exc_type, _, _ = sys.exc_info()
+        if exc_type in (BrokenPipeError, ConnectionResetError):
+            return
+        super().handle_error(request, client_address)
+
+
 class FarmRequestHandler(BaseHTTPRequestHandler):
+    def log_message(self, format, *args):
+        return
+
     def send_json(self, status, data):
         encoded = json.dumps(data).encode("utf-8")
         self.send_response(status)
@@ -249,7 +262,11 @@ class FarmRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path in ("/", "/index.html"):
-            page = (BASE_DIR / "index.html").read_bytes()
+            page_path = BASE_DIR / "index.html"
+            if not page_path.is_file():
+                self.send_json(404, {"error": "index.html not found."})
+                return
+            page = page_path.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(page)))
@@ -319,7 +336,7 @@ def main():
         raise ValueError("PORT must be between 1 and 65535.")
 
     address = (host, port)
-    server = ThreadingHTTPServer(address, FarmRequestHandler)
+    server = QuietThreadingHTTPServer(address, FarmRequestHandler)
     print("Fieldwork DSA is listening on {}:{}.".format(host, port))
     print("Press Ctrl+C to stop the server.")
     try:
